@@ -143,6 +143,16 @@ export function StoreProvider({ children }) {
   }
 
   /**
+   * Batch-updates the full budgetLimits map in a single Firestore write.
+   * @param {Object} newLimits - Map of category keys to numeric limits.
+   * @returns {Promise<void>}
+   */
+  async function setBudgetLimits(newLimits) {
+    if (!user) return;
+    await updateDoc(doc(db, "users", user.uid), { budgetLimits: newLimits });
+  }
+
+  /**
    * Adds a custom category to the user's profile.
    * @param {Object} cat - The category object containing key, label, icon, and color.
    * @returns {Promise<void>}
@@ -307,7 +317,7 @@ export function StoreProvider({ children }) {
       value={{ 
         user, authLoading, logout,
         subscriptions, budgetLimits, categories, profile, monthlyBudget, 
-        add, update, remove, setBudget, addCategory, updateCategory, removeCategory, setProfile, setMonthlyBudget,
+        add, update, remove, setBudget, setBudgetLimits, addCategory, updateCategory, removeCategory, setProfile, setMonthlyBudget,
         exportData, importData, resetAccount
       }}
     >

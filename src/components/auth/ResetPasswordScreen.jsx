@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { auth } from "../../lib/firebase";
 import { confirmPasswordReset } from "firebase/auth";
-import { Lock, Loader2, CheckCircle2 } from "lucide-react";
+import { Loader2, CheckCircle2 } from "lucide-react";
 import { useLanguage } from "../../providers/LanguageProvider.jsx";
+import { PasswordInput } from "../ui/PasswordInput.jsx";
 
 export function ResetPasswordScreen({ oobCode }) {
   const [password, setPassword] = useState("");
@@ -34,7 +35,7 @@ export function ResetPasswordScreen({ oobCode }) {
       <div className="min-h-screen bg-bg flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-bg-2 border border-border rounded-2xl shadow-card overflow-hidden p-8 text-center">
           <CheckCircle2 size={48} className="text-gold mx-auto mb-4" />
-          <h2 className="font-playfair text-2xl font-bold text-text mb-2">Password Reset</h2>
+          <h2 className="font-sans text-2xl font-bold tracking-tight text-text mb-2">Password Reset</h2>
           <p className="font-sans text-sm text-text-faint mb-6">
             Your password has been successfully reset. You can now log in with your new password.
           </p>
@@ -54,7 +55,7 @@ export function ResetPasswordScreen({ oobCode }) {
       <div className="w-full max-w-md bg-bg-2 border border-border rounded-2xl shadow-card overflow-hidden">
         
         <div className="p-8 pb-6 text-center">
-          <h2 className="font-playfair text-2xl font-bold text-text mb-1">
+          <h2 className="font-sans text-2xl font-bold tracking-tight text-text mb-1">
             Create New Password
           </h2>
           <p className="font-sans text-sm text-text-faint">
@@ -70,19 +71,16 @@ export function ResetPasswordScreen({ oobCode }) {
           )}
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-sans font-medium text-text-faint ms-1">{t('auth.label.password') || "New Password"}</label>
-            <div className="relative">
-              <Lock size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-text-faint/50" />
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-11 ps-10 pe-4 bg-bg border border-border-2 rounded-xl font-sans text-sm text-text focus:outline-none focus:border-gold transition-colors"
-                placeholder="••••••••"
-              />
-            </div>
+            <label htmlFor="reset-new-password" className="block text-xs font-sans font-medium text-text-faint ms-1">
+              {t('auth.label.password') || "New Password"}
+            </label>
+            <PasswordInput
+              id="reset-new-password"
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+            />
           </div>
 
           <button

@@ -22,7 +22,7 @@ function StatusBadge({ status }) {
   const labels = { active: t('subs.status.active'), paused: t('subs.status.paused'), trial: t('subs.status.trial') };
 
   return (
-    <div className={cn("font-plex text-[8px] tracking-[1px] uppercase px-2 py-[3px] rounded", cls[status])}>
+    <div className={cn("font-sans text-xs font-semibold tracking-[0.06em] uppercase px-2 py-0.5 rounded", cls[status])}>
       {labels[status]}
     </div>
   );
@@ -90,23 +90,28 @@ function SubscriptionCard({ sub, onClick, categories, baseCurrency }) {
       </div>
 
       {/* Name + category */}
-      <div className="font-plex text-[11px] text-text mb-0.5">{sub.name}</div>
+      <div className="font-sans text-sm font-semibold text-text mb-0.5">{sub.name}</div>
       <div
-        className="font-plex text-[8px] tracking-[1.5px] uppercase mb-2.5"
+        className="font-sans text-xs font-semibold tracking-[0.06em] uppercase mb-2.5"
         style={{ color }}
       >
         {catLabel}
       </div>
 
       {/* Amount */}
-      <div className="flex items-baseline gap-[5px]">
-        <span className="font-sans text-[22px] font-bold text-text">
+      <div className="flex items-baseline gap-2 flex-wrap">
+        <span className="font-sans text-xl font-bold text-text tabular-nums tracking-tight">
           {formatCurrency(convertedAmount, baseCurrency)}
         </span>
+        {originalCurrency.toUpperCase() !== baseCurrency.toUpperCase() && (
+          <span className="font-mono text-[0.6875rem] text-text-faint tabular-nums">
+            ({formatCurrency(sub.amount, originalCurrency)})
+          </span>
+        )}
       </div>
 
       {/* Renewal date */}
-      <div className="flex items-center gap-1.5 mt-1.5 font-plex text-[9px] text-text-faint">
+      <div className="flex items-center gap-1.5 mt-1.5 font-sans text-xs text-text-faint tabular-nums">
         {isSoon && (
           <div className="w-[5px] h-[5px] rounded-full bg-red shrink-0 dot-soon" />
         )}
@@ -134,7 +139,7 @@ function CategoryTabs({ activeTab, onChange, categories }) {
             key={tab.value}
             onClick={() => onChange(tab.value)}
             className={cn(
-              "font-plex text-[9px] tracking-[1px] uppercase px-3 py-[5px] rounded-md cursor-pointer transition-all duration-200 border",
+              "font-sans text-xs font-medium tracking-[0.06em] uppercase px-3 py-1.5 rounded-md cursor-pointer transition-all duration-200 border",
               isActive
                 ? "border-gold text-gold bg-gold-dim"
                 : "border-border-2 text-text-faint bg-transparent hover:border-gold hover:text-gold",
@@ -176,12 +181,12 @@ export function SubscriptionPanel() {
         <div className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
         <div className="font-sans text-base font-semibold text-text">{t('subs.title')}</div>
         <div className="ms-auto flex items-center gap-3">
-          <div className="font-plex text-[9px] tracking-[1.5px] uppercase text-text-faint">
+          <div className="font-sans text-xs font-medium tracking-[0.06em] uppercase text-text-faint tabular-nums">
             {filtered.length} / {subscriptions.length}
           </div>
           <button
             onClick={openAdd}
-            className="font-plex text-[9px] tracking-[1px] uppercase px-3 py-[5px] rounded-md cursor-pointer bg-gold border border-gold font-semibold"
+            className="font-sans text-xs tracking-[0.06em] uppercase px-3 py-1.5 rounded-md cursor-pointer bg-gold border border-gold font-semibold"
             style={{ color: "#020d0d" }}
           >
             {t('subs.add')}
@@ -206,7 +211,7 @@ export function SubscriptionPanel() {
       {/* Empty state */}
       {filtered.length === 0 && (
         <div className="text-center py-10 flex flex-col items-center gap-3">
-          <div className="font-plex text-[10px] tracking-[1.5px] uppercase text-text-faint">
+          <div className="font-sans text-xs tracking-[0.08em] uppercase text-text-faint">
             {activeTab === "all"
               ? t('subs.empty.all')
               : t('subs.empty.cat')}
@@ -214,7 +219,7 @@ export function SubscriptionPanel() {
           {activeTab === "all" && (
             <button
               onClick={openAdd}
-              className="font-plex text-[9px] tracking-[1px] uppercase px-4 py-[7px] rounded-lg cursor-pointer bg-gold border border-gold font-semibold"
+              className="font-sans text-xs tracking-[0.06em] uppercase px-4 py-2 rounded-lg cursor-pointer bg-gold border border-gold font-semibold"
               style={{ color: "#020d0d" }}
             >
               {t('subs.add_btn')}

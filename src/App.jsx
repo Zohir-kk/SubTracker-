@@ -1,16 +1,60 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { StoreProvider, useStore } from "./store/useStore";
 import { LanguageProvider } from "./providers/LanguageProvider";
 import { ToastProvider } from "./components/ui/Toast";
 import { AppHeader } from "./components/layout/AppHeader";
 import { AppSidebar } from "./components/layout/AppSidebar";
+import { AppFooter } from "./components/layout/AppFooter";
 import { Dashboard } from "./pages/dashboard";
 import { Parametres } from "./pages/Parametres";
+import { PrivacyPolicy } from "./pages/PrivacyPolicy";
+import { FaqPage } from "./pages/FaqPage";
+import { ChangelogPage } from "./pages/ChangelogPage";
+import { ContactPage } from "./pages/ContactPage";
 import { AskSubDz } from "./components/ai/AskSubDz";
 import { AuthScreen } from "./components/auth/AuthScreen";
 import { ResetPasswordScreen } from "./components/auth/ResetPasswordScreen";
 import { Skeleton } from "./components/ui/Skeleton";
 import { usePushNotifications } from "./hooks/usePushNotifications";
+
+// Public informational routes remain accessible even before authentication.
+const PATH_TO_PAGE = {
+  "/privacy": "privacy",
+  "/privacy-policy": "privacy",
+  "/faq": "faq",
+  "/changelog": "changelog",
+  "/contact": "contact",
+};
+
+const PAGE_TO_PATH = {
+  privacy: "/privacy",
+  faq: "/faq",
+  changelog: "/changelog",
+  contact: "/contact",
+};
+
+function pageFromPath(pathname) {
+  return PATH_TO_PAGE[pathname] || "dashboard";
+}
+
+/**
+ * Resolves a public info page component either standalone (signed-out) or embedded in the shell.
+ */
+function renderPublicInfoPage(page, navigate, embedded = false) {
+  const onBack = () => navigate("dashboard");
+  switch (page) {
+    case "privacy":
+      return <PrivacyPolicy embedded={embedded} onBack={onBack} onNavigate={navigate} />;
+    case "faq":
+      return <FaqPage embedded={embedded} onBack={onBack} onNavigate={navigate} />;
+    case "changelog":
+      return <ChangelogPage embedded={embedded} onBack={onBack} onNavigate={navigate} />;
+    case "contact":
+      return <ContactPage embedded={embedded} onBack={onBack} onNavigate={navigate} />;
+    default:
+      return null;
+  }
+}
 
 function AppSkeleton() {
   return (
@@ -48,10 +92,37 @@ function AppSkeleton() {
 
 function AppContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [currentPage, setCurrentPage] = useState("dashboard");
+  const [currentPage, setCurrentPage] = useState(() => pageFromPath(window.location.pathname));
   const { user, authLoading } = useStore();
 
   usePushNotifications();
+
+  // Sync SPA state when the user navigates with browser Back/Forward buttons.
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPage(pageFromPath(window.location.pathname));
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  // Reset scroll position when switching views so shorter pages don't open at the bottom.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage]);
+
+  const navigate = (page) => {
+    setCurrentPage(page);
+    const targetPath = PAGE_TO_PATH[page] || "/";
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, "", targetPath);
+    }
+  };
+
+  // Render public info pages immediately without waiting for or requiring auth.
+  if (PAGE_TO_PATH[currentPage] && !user) {
+    return renderPublicInfoPage(currentPage, navigate, false);
+  }
 
   if (authLoading) {
     return <AppSkeleton />;
@@ -66,22 +137,35 @@ function AppContent() {
   }
 
   if (!user) {
-    return <AuthScreen />;
+    return <AuthScreen onNavigate={navigate} />;
   }
+
+  const infoView = renderPublicInfoPage(currentPage, navigate, true);
 
   return (
     <>
-      <div className="flex min-h-screen bg-bg">
-        <AppSidebar
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-          currentPage={currentPage}
-          onNavigate={setCurrentPage}
-        />
-        <div className="flex flex-col flex-1 min-w-0">
-          <AppHeader onMenuClick={() => setSidebarOpen((v) => !v)} />
-          {currentPage === "settings" ? <Parametres onNavigate={setCurrentPage} /> : <Dashboard />}
+      <div className="flex flex-col min-h-screen bg-bg">
+        {/* Keep sidebar sticky only within the content row so it stops cleanly above AppFooter */}
+        <div className="flex flex-1 min-w-0">
+          <AppSidebar
+            isOpen={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+            currentPage={currentPage}
+            onNavigate={navigate}
+          />
+          <div className="flex flex-col flex-1 min-w-0">
+            <AppHeader onMenuClick={() => setSidebarOpen((v) => !v)} onNavigate={navigate} />
+            {currentPage === "settings" ? (
+              <Parametres onNavigate={navigate} />
+            ) : infoView ? (
+              infoView
+            ) : (
+              <Dashboard />
+            )}
+          </div>
         </div>
+        {/* Reserve inline-end/bottom space so the floating AskSubDz launcher never covers footer links */}
+        <AppFooter onNavigate={navigate} className="pb-24 sm:pb-4 sm:pe-28 md:pe-28" />
       </div>
       <AskSubDz />
     </>

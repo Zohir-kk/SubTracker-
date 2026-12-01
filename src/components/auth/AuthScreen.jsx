@@ -6,10 +6,12 @@ import {
   updateProfile, 
   sendPasswordResetEmail 
 } from "firebase/auth";
-import { Mail, Lock, User, Loader2 } from "lucide-react";
+import { Mail, User, Loader2 } from "lucide-react";
 import { useLanguage } from "../../providers/LanguageProvider.jsx";
+import { PasswordInput } from "../ui/PasswordInput.jsx";
+import { AppFooter } from "../layout/AppFooter.jsx";
 
-export function AuthScreen() {
+export function AuthScreen({ onNavigate }) {
   const [isLogin, setIsLogin] = useState(true);
   const [isResetting, setIsResetting] = useState(false);
   const [email, setEmail] = useState("");
@@ -63,7 +65,7 @@ export function AuthScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-bg flex items-center justify-center p-4">
+    <div className="min-h-screen bg-bg flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md bg-bg-2 border border-border rounded-2xl shadow-card overflow-hidden">
         
         {/* Header */}
@@ -76,7 +78,7 @@ export function AuthScreen() {
               </text>
             </svg>
           </div>
-          <h2 className="font-playfair text-2xl font-bold text-text mb-1">
+          <h2 className="font-sans text-2xl font-bold tracking-tight text-text mb-1">
             {isResetting ? t('auth.title.reset') : isLogin ? t('auth.title.login') : t('auth.title.register')}
           </h2>
           <p className="font-sans text-sm text-text-faint">
@@ -136,7 +138,9 @@ export function AuthScreen() {
           {!isResetting && (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between ms-1">
-                <label className="block text-xs font-sans font-medium text-text-faint">{t('auth.label.password')}</label>
+                <label htmlFor="auth-password" className="block text-xs font-sans font-medium text-text-faint">
+                  {t('auth.label.password')}
+                </label>
                 {isLogin && (
                   <button
                     type="button"
@@ -145,23 +149,18 @@ export function AuthScreen() {
                       setError("");
                       setMessage("");
                     }}
-                    className="text-[10px] font-sans text-text-faint hover:text-gold transition-colors"
+                    className="text-xs font-sans text-text-faint hover:text-gold transition-colors"
                   >
                     {t('auth.forgot')}
                   </button>
                 )}
               </div>
-              <div className="relative">
-                <Lock size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-text-faint/50" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-11 ps-10 pe-4 bg-bg border border-border-2 rounded-xl font-sans text-sm text-text focus:outline-none focus:border-gold transition-colors"
-                  placeholder="••••••••"
-                />
-              </div>
+              <PasswordInput
+                id="auth-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={isLogin ? "current-password" : "new-password"}
+              />
             </div>
           )}
 
@@ -173,7 +172,7 @@ export function AuthScreen() {
             {loading ? <Loader2 size={16} className="animate-spin" /> : isResetting ? t('auth.action.reset') : isLogin ? t('auth.action.login') : t('auth.action.register')}
           </button>
 
-          <div className="mt-6 text-center">
+          <div className="mt-6 text-center space-y-2">
             {isResetting ? (
               <button
                 type="button"
@@ -203,6 +202,13 @@ export function AuthScreen() {
         </form>
 
       </div>
+      {onNavigate && (
+        <AppFooter
+          onNavigate={onNavigate}
+          className="mt-6 w-full max-w-md px-2 border-t-0"
+          linkClassName="underline underline-offset-4"
+        />
+      )}
     </div>
   );
 }

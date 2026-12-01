@@ -6,7 +6,9 @@ import { useLanguage } from "../../providers/LanguageProvider.jsx";
 import { Icon } from "../ui/Icon.jsx";
 import { IconPicker } from "../ui/IconPicker.jsx";
 import { useToast } from "../ui/Toast.jsx";
-import { X, Calendar, DollarSign, Tag, CalendarClock, ChevronLeft, Building2 } from "lucide-react";
+import { useExchangeRates } from "../../hooks/useExchangeRates.js";
+import { formatCurrency } from "../../hooks/useSubscriptions.js";
+import { X, Calendar, DollarSign, Tag, CalendarClock, ChevronLeft, ChevronDown, Building2 } from "lucide-react";
 
 const NEW_CAT_KEY = "__new__";
 const CURRENCIES = ["DZD", "EUR", "USD", "GBP", "CAD"];
@@ -29,10 +31,14 @@ const EMPTY_FORM = {
   startDate: "",
 };
 
+/**
+ * SubscriptionOverlay renders the slide-over drawer to create, edit, or delete a subscription.
+ */
 export function SubscriptionOverlay({ isOpen, sub, defaultCategory, onClose }) {
   const { t, language } = useLanguage();
   const { add, update, remove, categories, addCategory, profile } = useStore();
   const { addToast } = useToast();
+  const { convertToBase, getRateInfo } = useExchangeRates();
 
   const isEdit = !!sub;
   const [form, setForm] = useState(EMPTY_FORM);
@@ -97,6 +103,7 @@ export function SubscriptionOverlay({ isOpen, sub, defaultCategory, onClose }) {
     // We attach the chosen category's icon directly to the subscription payload
     // to avoid having to join tables or perform complex lookups on the frontend later.
     const cat = categories.find((c) => c.key === form.category);
+    // Persist the raw paid amount & currency so dashboard totals automatically update if rates change.
     const payload = {
       name: form.name.trim(),
       provider: form.provider.trim(),
@@ -147,8 +154,8 @@ export function SubscriptionOverlay({ isOpen, sub, defaultCategory, onClose }) {
     setShowNewCat(false);
   }
 
-  const inputClasses = "w-full bg-bg border border-border-2 rounded-xl px-4 py-3 font-plex text-sm text-text outline-none focus:border-gold transition-colors duration-200 placeholder:text-text-faint/50";
-  const labelClasses = "flex items-center gap-2 font-plex text-[10px] tracking-[1px] uppercase text-text-faint mb-2";
+  const inputClasses = "w-full bg-bg border border-border-2 rounded-xl px-4 py-3 font-sans text-sm text-text outline-none focus:border-gold transition-colors duration-200 placeholder:text-text-faint/50";
+  const labelClasses = "flex items-center gap-2 font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint mb-2";
 
   return createPortal(
     <div className="fixed inset-0 z-[2000] overflow-hidden pointer-events-none">
@@ -228,7 +235,7 @@ export function SubscriptionOverlay({ isOpen, sub, defaultCategory, onClose }) {
             {/* New Category Inline Form */}
             {showNewCat && (
               <div className="bg-bg border border-gold/30 rounded-xl p-4 space-y-4">
-                <div className="font-plex text-xs text-gold uppercase tracking-wider font-semibold">
+                <div className="font-sans text-xs text-gold uppercase tracking-wider font-semibold">
                   Create Category
                 </div>
                 <div className="flex items-center gap-3">
@@ -248,34 +255,61 @@ export function SubscriptionOverlay({ isOpen, sub, defaultCategory, onClose }) {
           </div>
 
           {/* Section: Pricing & Currency */}
-          <div className="space-y-5">
+          <div className="space-y-4">
             <label className={labelClasses}><DollarSign size={12} /> Pricing</label>
             <div className="flex gap-3">
               <div className="flex-1">
                 <input
                   type="number"
+                  step="any"
                   value={form.amount}
                   onChange={(e) => setField("amount", e.target.value)}
                   placeholder="0.00"
-                  className={cn(inputClasses, "text-xl font-bold", errors.amount && "border-red focus:border-red")}
+                  className={cn(inputClasses, "text-xl font-bold tabular-nums", errors.amount && "border-red focus:border-red")}
                 />
                 {errors.amount && <div className="text-red text-xs mt-1">{errors.amount}</div>}
               </div>
-              
-              {profile.multiCurrency ? (
-                <select 
-                  value={form.currency} 
+
+              <div className="relative w-28 shrink-0">
+                <select
+                  value={form.currency}
                   onChange={(e) => setField("currency", e.target.value)}
-                  className={cn(inputClasses, "w-28 text-center font-bold appearance-none cursor-pointer bg-bg-3")}
+                  aria-label={t('profile.currency')}
+                  className={cn(inputClasses, "h-full ps-3 pe-8 font-bold appearance-none cursor-pointer bg-bg-3 text-center")}
                 >
                   {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
-              ) : (
-                <div className="w-24 flex items-center justify-center bg-bg-3 border border-border-2 rounded-xl font-bold text-text-faint">
-                  {profile.currency || "DZD"}
-                </div>
-              )}
+                <ChevronDown size={14} className="absolute end-2.5 top-1/2 -translate-y-1/2 text-text-faint pointer-events-none" />
+              </div>
             </div>
+
+            {(() => {
+              const baseCurr = (profile.currency || "DZD").toUpperCase();
+              const paidCurr = (form.currency || baseCurr).toUpperCase();
+              if (paidCurr === baseCurr) return null;
+              const numericAmount = Number(form.amount);
+              const { rate, isCustom } = getRateInfo(paidCurr);
+              const converted = numericAmount > 0 ? convertToBase(numericAmount, paidCurr) : 0;
+
+              return (
+                <div className="bg-bg-3 border border-border-2 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="text-text-muted">
+                    {numericAmount > 0 ? (
+                      <>
+                        ≈ <span className="font-semibold text-gold-2 tabular-nums">{formatCurrency(converted, baseCurr)}</span>
+                      </>
+                    ) : (
+                      <span>{t('modal.sub.converted_note', { currency: baseCurr })}</span>
+                    )}
+                  </div>
+                  {rate && (
+                    <div className="font-mono text-[0.6875rem] text-text-faint tabular-nums">
+                      1 {paidCurr} = {Number(rate.toFixed(2))} {baseCurr} · {isCustom ? t('modal.sub.rate_custom') : t('modal.sub.rate_live')}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
             
             <div className="flex gap-2 p-1 bg-bg-3 rounded-xl">
               {["monthly", "yearly"].map(cycle => (
@@ -283,7 +317,7 @@ export function SubscriptionOverlay({ isOpen, sub, defaultCategory, onClose }) {
                   key={cycle}
                   onClick={() => setField("billingCycle", cycle)}
                   className={cn(
-                    "flex-1 py-2 rounded-lg font-plex text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer",
+                    "flex-1 py-2 rounded-lg font-sans text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer",
                     form.billingCycle === cycle ? "bg-bg text-gold shadow-sm" : "text-text-faint hover:text-text"
                   )}
                 >
@@ -342,14 +376,14 @@ export function SubscriptionOverlay({ isOpen, sub, defaultCategory, onClose }) {
           {isEdit && (
             <button
               onClick={handleDelete}
-              className="bg-red/10 text-red font-plex text-sm uppercase tracking-widest font-bold px-6 py-4 rounded-xl hover:bg-red/20 transition-colors cursor-pointer"
+              className="bg-red/10 text-red font-sans text-sm uppercase tracking-wider font-bold px-6 py-4 rounded-xl hover:bg-red/20 transition-colors cursor-pointer"
             >
               {t('settings.cat.delete')}
             </button>
           )}
           <button
             onClick={handleSave}
-            className="flex-1 bg-gold text-[#020d0d] font-plex text-sm uppercase tracking-widest font-bold py-4 rounded-xl hover:opacity-90 transition-opacity cursor-pointer"
+            className="flex-1 bg-gold text-[#020d0d] font-sans text-sm uppercase tracking-wider font-bold py-4 rounded-xl hover:opacity-90 transition-opacity cursor-pointer"
           >
             {isEdit ? t('settings.profile.save') : t('modal.sub.add')}
           </button>
