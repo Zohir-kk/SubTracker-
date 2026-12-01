@@ -21,12 +21,12 @@ function UpcomingItem({ sub, days, categories, baseCurrency }) {
       {/* Date block */}
       <div className="text-center min-w-[36px] shrink-0">
         <div
-          className="font-sans text-[22px] font-bold leading-none"
+          className="font-sans text-[1.375rem] font-bold leading-none tabular-nums"
           style={{ color: isSoon ? "var(--red)" : "var(--gold)" }}
         >
           {sub.renewalDay}
         </div>
-        <div className="font-dm text-[8px] tracking-[1px] uppercase text-text-faint mt-0.5">
+        <div className="font-sans text-xs font-semibold tracking-[0.06em] uppercase text-text-faint mt-0.5">
           {month}
         </div>
       </div>
@@ -40,10 +40,10 @@ function UpcomingItem({ sub, days, categories, baseCurrency }) {
           {isSoon && (
             <div className="w-[5px] h-[5px] rounded-full bg-red shrink-0 dot-soon" />
           )}
-          <div className="font-dm text-[11px] text-text truncate">{sub.name}</div>
+          <div className="font-sans text-sm font-medium text-text truncate">{sub.name}</div>
         </div>
         <div
-          className="font-dm text-[8px] tracking-[1.5px] uppercase"
+          className="font-sans text-xs font-semibold tracking-[0.06em] uppercase"
           style={{ color }}
         >
           {catLabel}
@@ -52,7 +52,7 @@ function UpcomingItem({ sub, days, categories, baseCurrency }) {
 
       {/* Amount */}
       <div className="text-right shrink-0">
-        <span className="font-sans text-base font-semibold text-text">
+        <span className="font-sans text-base font-semibold text-text tabular-nums">
           {formatCurrency(convertedAmount, baseCurrency)}
         </span>
       </div>
@@ -76,7 +76,7 @@ export function UpcomingRenewals() {
         <div className="font-sans text-base font-semibold text-text">
           {t('upcoming.title')}
         </div>
-        <div className="ms-auto font-dm text-[9px] tracking-[1.5px] uppercase text-text-faint">
+        <div className="ms-auto font-sans text-xs font-semibold tracking-[0.06em] uppercase text-text-faint tabular-nums">
           {t('upcoming.count', { count: upcoming.length })}
         </div>
       </div>

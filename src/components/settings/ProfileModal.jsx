@@ -127,7 +127,7 @@ export function ProfileModal({ isOpen, onClose }) {
           {/* Avatar & Title Overlapping Banner */}
           <div className="flex flex-col mb-8">
             <div className="relative group w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-bg-2 overflow-hidden bg-bg shrink-0 -mt-14 sm:-mt-16 mb-3">
-              <div className="w-full h-full flex items-center justify-center font-plex text-4xl sm:text-5xl font-semibold"
+              <div className="w-full h-full flex items-center justify-center font-sans text-4xl sm:text-5xl font-semibold"
                    style={{ background: "var(--gold)", color: "#020d0d" }}>
                 {avatarUrl ? (
                   <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
@@ -136,7 +136,7 @@ export function ProfileModal({ isOpen, onClose }) {
                 )}
               </div>
               <label className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-sm">
-                <span className="text-white font-plex text-[10px] uppercase tracking-wider">{t('profile.photo.edit')}</span>
+                <span className="text-white font-sans text-xs font-medium uppercase tracking-wider">{t('profile.photo.edit')}</span>
                 <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
               </label>
             </div>
@@ -146,7 +146,7 @@ export function ProfileModal({ isOpen, onClose }) {
                 {name || profile.name || "User"}
               </div>
               {user?.email && (
-                <div className="font-plex text-xs text-text-faint mt-0.5">
+                <div className="font-sans text-xs text-text-faint mt-0.5">
                   {user.email}
                 </div>
               )}
@@ -157,7 +157,7 @@ export function ProfileModal({ isOpen, onClose }) {
           <div className="flex flex-col gap-6 mb-8">
             {/* Name */}
             <div className="flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:gap-6 items-start sm:items-center">
-              <div className="sm:col-span-4 font-plex text-[10px] tracking-[1.5px] uppercase text-text-faint">
+              <div className="sm:col-span-4 font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint">
                 {t('settings.profile.name')}
               </div>
               <div className="sm:col-span-8 w-full">
@@ -165,7 +165,7 @@ export function ProfileModal({ isOpen, onClose }) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('settings.profile.name_ph')}
-                  className="w-full bg-bg border border-border-2 rounded-lg px-4 py-2.5 font-plex text-[13px] text-text outline-none focus:border-gold transition-colors"
+                  className="w-full bg-bg border border-border-2 rounded-lg px-4 py-2.5 font-sans text-sm text-text outline-none focus:border-gold transition-colors"
                 />
               </div>
             </div>
@@ -173,11 +173,11 @@ export function ProfileModal({ isOpen, onClose }) {
             {/* Email (Readonly) */}
             {user?.email && (
               <div className="flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:gap-6 items-start sm:items-center">
-                <div className="sm:col-span-4 font-plex text-[10px] tracking-[1.5px] uppercase text-text-faint">
+                <div className="sm:col-span-4 font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint">
                   {t('profile.email')}
                 </div>
                 <div className="sm:col-span-8 w-full">
-                  <div className="w-full bg-bg-3 border border-border-2 rounded-lg px-4 py-2.5 font-plex text-[13px] text-text-faint opacity-70">
+                  <div className="w-full bg-bg-3 border border-border-2 rounded-lg px-4 py-2.5 font-sans text-sm text-text-faint opacity-70">
                     {user.email}
                   </div>
                 </div>
@@ -186,12 +186,12 @@ export function ProfileModal({ isOpen, onClose }) {
 
             {/* Initials & Currency */}
             <div className="flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:gap-6 items-start">
-              <div className="sm:col-span-4 font-plex text-[10px] tracking-[1.5px] uppercase text-text-faint pt-3">
+              <div className="sm:col-span-4 font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint pt-3">
                 {t('profile.settings.title')}
               </div>
               <div className="sm:col-span-8 w-full flex gap-4">
                 <div className="flex-1">
-                  <div className="font-plex text-[8px] tracking-[1.5px] uppercase text-text-muted mb-1.5">
+                  <div className="font-sans text-xs font-semibold tracking-[0.06em] uppercase text-text-muted mb-1.5">
                     {t('settings.profile.initials')}
                   </div>
                   <input
@@ -199,18 +199,18 @@ export function ProfileModal({ isOpen, onClose }) {
                     onChange={(e) => setInitials(e.target.value.toUpperCase().slice(0, 3))}
                     placeholder={t('settings.profile.initials_ph')}
                     maxLength={3}
-                    className="w-full bg-bg border border-border-2 rounded-lg px-4 py-2.5 font-plex text-[13px] text-text outline-none focus:border-gold uppercase tracking-[3px] transition-colors"
+                    className="w-full bg-bg border border-border-2 rounded-lg px-4 py-2.5 font-sans text-sm text-text outline-none focus:border-gold uppercase tracking-[0.15em] transition-colors"
                   />
                 </div>
                 
                 <div className="flex-1">
-                  <div className="font-plex text-[8px] tracking-[1.5px] uppercase text-text-muted mb-1.5">
+                  <div className="font-sans text-xs font-semibold tracking-[0.06em] uppercase text-text-muted mb-1.5">
                     {t('profile.currency')}
                   </div>
                   <select
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value)}
-                    className="w-full bg-bg border border-border-2 rounded-lg px-4 py-2.5 font-plex text-[13px] text-text outline-none focus:border-gold cursor-pointer appearance-none transition-colors"
+                    className="w-full bg-bg border border-border-2 rounded-lg px-4 py-2.5 font-sans text-sm text-text outline-none focus:border-gold cursor-pointer appearance-none transition-colors"
                   >
                     <option value="DZD">DZD</option>
                     <option value="USD">USD</option>
@@ -224,7 +224,7 @@ export function ProfileModal({ isOpen, onClose }) {
 
             {/* Profile Photo Upload */}
             <div className="flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:gap-6 items-start sm:items-center">
-              <div className="sm:col-span-4 font-plex text-[10px] tracking-[1.5px] uppercase text-text-faint">
+              <div className="sm:col-span-4 font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint">
                 {t('profile.photo.title')}
               </div>
               <div className="sm:col-span-8 w-full flex items-center gap-4">
@@ -233,16 +233,16 @@ export function ProfileModal({ isOpen, onClose }) {
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="Avatar Mini" className="w-full h-full object-cover" />
                   ) : (
-                    <span className="font-plex text-sm font-semibold">
+                    <span className="font-sans text-sm font-semibold">
                       {initials.trim().toUpperCase().slice(0, 3) || "?"}
                     </span>
                   )}
                 </div>
                 <label className="cursor-pointer">
-                  <div className="font-plex text-xs font-semibold text-text hover:text-gold transition-colors">
+                  <div className="font-sans text-xs font-semibold text-text hover:text-gold transition-colors">
                     {t('profile.photo.replace')}
                   </div>
-                  <div className="font-plex text-[10px] text-text-faint mt-0.5">
+                  <div className="font-sans text-xs text-text-faint mt-0.5">
                     {t('profile.photo.format')}
                   </div>
                   <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
@@ -261,7 +261,7 @@ export function ProfileModal({ isOpen, onClose }) {
                 onClose();
                 logout();
               }}
-              className="w-full sm:w-auto font-plex text-[10px] tracking-[1.5px] uppercase px-5 py-2.5 rounded-lg cursor-pointer bg-red/5 border border-red/20 text-red hover:bg-red/10 transition-colors flex items-center justify-center"
+              className="w-full sm:w-auto font-sans text-xs font-medium tracking-[0.06em] uppercase px-5 py-2.5 rounded-lg cursor-pointer bg-red/5 border border-red/20 text-red hover:bg-red/10 transition-colors flex items-center justify-center"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="me-2"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
               {t('profile.logout')}
@@ -270,14 +270,14 @@ export function ProfileModal({ isOpen, onClose }) {
             <div className="w-full sm:w-auto flex gap-3">
               <button
                 onClick={onClose}
-                className="flex-1 sm:flex-none font-plex text-[10px] tracking-[1.5px] uppercase px-5 py-2.5 rounded-lg cursor-pointer bg-transparent border border-border-2 text-text hover:bg-bg-3 transition-colors"
+                className="flex-1 sm:flex-none font-sans text-xs font-medium tracking-[0.06em] uppercase px-5 py-2.5 rounded-lg cursor-pointer bg-transparent border border-border-2 text-text hover:bg-bg-3 transition-colors"
               >
                 {t('settings.cat.cancel')}
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 sm:flex-none font-plex text-[10px] tracking-[1.5px] uppercase px-6 py-2.5 rounded-lg cursor-pointer border-none font-semibold transition-colors"
+                className="flex-1 sm:flex-none font-sans text-xs tracking-[0.06em] uppercase px-6 py-2.5 rounded-lg cursor-pointer border-none font-semibold transition-colors"
                 style={{
                   background: name.trim() && !saving ? "var(--gold)" : "var(--border-2)",
                   color: "#020d0d",
