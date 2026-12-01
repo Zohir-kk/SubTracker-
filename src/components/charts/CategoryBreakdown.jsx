@@ -16,9 +16,9 @@ function BreakdownRow({ item, animate, currency }) {
         </div>
       <div className="flex-1 min-w-0">
         <div className="flex justify-between items-baseline mb-1.5">
-          <span className="font-plex text-[10px] text-text">{item.label}</span>
+          <span className="font-sans text-sm font-medium text-text">{item.label}</span>
           <span
-            className="font-sans text-sm font-semibold"
+            className="font-sans text-sm font-semibold tabular-nums"
             style={{ color: item.color }}
           >
             {formatCurrency(item.amount, currency)}
@@ -34,7 +34,7 @@ function BreakdownRow({ item, animate, currency }) {
           />
         </div>
       </div>
-      <div className="font-plex text-[9px] text-text-faint min-w-[30px] text-right shrink-0">
+      <div className="font-sans text-xs font-medium text-text-faint min-w-[2.5rem] text-right tabular-nums shrink-0">
         {item.percent}%
       </div>
     </div>
@@ -60,7 +60,7 @@ export function CategoryBreakdown() {
       <div className="flex items-center gap-2 mb-5">
         <div className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
         <div className="font-sans text-base font-semibold text-text">{t('breakdown.title')}</div>
-        <div className="ms-auto font-plex text-[9px] text-text-faint tracking-[1px]">
+        <div className="ms-auto font-sans text-xs font-medium text-text-faint tracking-[0.04em] tabular-nums">
           {formatCurrency(total, profile.currency)}
         </div>
       </div>

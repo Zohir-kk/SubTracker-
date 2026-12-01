@@ -31,11 +31,12 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Space Grotesk"', 'sans-serif'],
+        sans: ['"Inter"', '"Cairo"', 'system-ui', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'monospace'],
-        playfair: ['"Playfair Display"', 'serif'],
-        plex: ['"Space Grotesk"', 'sans-serif'],
-        dm: ['"Space Grotesk"', 'sans-serif'],
+        display: ['"Inter"', '"Cairo"', 'system-ui', 'sans-serif'],
+        playfair: ['"Inter"', '"Cairo"', 'system-ui', 'sans-serif'],
+        plex: ['"Inter"', '"Cairo"', 'system-ui', 'sans-serif'],
+        dm: ['"Inter"', '"Cairo"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         card: 'var(--shadow-card)',

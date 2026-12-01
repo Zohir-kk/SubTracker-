@@ -100,19 +100,19 @@ export function InsightCard() {
   return (
     <div className="bg-bg-3 border border-border rounded-[10px] p-3.5 flex gap-2.5 items-start transition-all duration-300">
       <div className="text-base shrink-0 mt-px">💡</div>
-      <div className="flex-1 min-w-0 animate-in fade-in zoom-in-95 duration-500" key={currentIndex}>
-        <div className="font-plex text-[10px] font-medium text-text mb-[5px]">
+      <div className="flex-1 min-w-0 animate-in fade-in zoom-in-95 duration-500" dir="auto" key={currentIndex}>
+        <div className="font-sans text-sm font-semibold text-text mb-1 leading-snug">
           {insight.title}
         </div>
-        <div className="font-plex text-[9px] text-text-muted leading-[1.7] break-words">
+        <div className="font-sans text-[0.8125rem] font-medium text-text-muted leading-relaxed break-words">
           {insight.before}
           {insight.amount != null && profile?.currency && (
-            <span className="text-gold font-medium px-1">{formatCurrency(insight.amount, profile.currency)}</span>
+            <span className="text-gold-2 font-semibold tabular-nums px-1">{formatCurrency(insight.amount, profile.currency)}</span>
           )}
           {insight.after}
         </div>
         {insight.cta && (
-          <div className="font-plex text-[9px] text-gold mt-2 cursor-pointer hover:underline">
+          <div className="font-sans text-[0.8125rem] font-semibold text-gold-2 mt-2 cursor-pointer hover:underline">
             {insight.cta}
           </div>
         )}

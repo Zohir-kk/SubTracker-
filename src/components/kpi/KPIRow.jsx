@@ -6,6 +6,7 @@ import {
 } from "../../hooks/useSubscriptions.js";
 import { useStore } from "../../store/useStore.jsx";
 import { useLanguage } from "../../providers/LanguageProvider.jsx";
+import { useExchangeRates } from "../../hooks/useExchangeRates.js";
 
 function KPICard({ label, value, sub, accent, delta, deltaUp, compact }) {
   return (
@@ -15,20 +16,20 @@ function KPICard({ label, value, sub, accent, delta, deltaUp, compact }) {
         className="absolute top-0 end-0 w-20 h-20 rounded-none rounded-se-[12px] rounded-es-[80px] pointer-events-none opacity-[0.08]"
         style={{ background: accent }}
       />
-      <div className="font-plex text-[9px] tracking-[2px] uppercase text-text-faint mb-2.5">
+      <div className="font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint mb-2.5">
         {label}
       </div>
       <div
-        className={`font-sans font-bold text-text leading-none mb-1 ${compact ? "text-[22px]" : "text-3xl"}`}
+        className={`font-sans font-bold text-text leading-none tracking-tight tabular-nums mb-1.5 ${compact ? "text-2xl" : "text-[1.75rem]"}`}
       >
         {value}
       </div>
       {sub && (
-        <div className="font-plex text-[9px] text-text-faint mb-2">{sub}</div>
+        <div className="font-sans text-xs text-text-faint mb-2">{sub}</div>
       )}
       {delta && (
         <div
-          className={`font-plex text-[10px] mt-1.5 ${deltaUp ? "text-red" : "text-green"}`}
+          className={`font-sans text-xs font-medium mt-1.5 ${deltaUp ? "text-red" : "text-green"}`}
         >
           {delta}
         </div>
@@ -40,6 +41,7 @@ function KPICard({ label, value, sub, accent, delta, deltaUp, compact }) {
 export function KPIRow() {
   const { subscriptions, profile } = useStore();
   const { total, activeCount, savings, next } = useKPI();
+  const { convertToBase } = useExchangeRates();
   const cols = useMediaGrid(4);
   const isWide = useWideLayout(768);
   const { t } = useLanguage();
@@ -78,7 +80,9 @@ export function KPIRow() {
             ? t('time.tomorrow')
             : t('time.inDays', { days: next.days })
         : "—",
-      sub: next ? `${next.name} — ${formatCurrency(next.amount, next.currency || profile.currency)}` : null,
+      sub: next
+        ? `${next.name} — ${formatCurrency(convertToBase(next.amount, next.currency || profile.currency), profile.currency)}`
+        : null,
       accent: "var(--red)",
       delta: next && next.days <= 3 ? t('kpi.next.delta') : null,
       deltaUp: true,

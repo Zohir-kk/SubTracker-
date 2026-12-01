@@ -5,13 +5,19 @@ import { useStore } from "../../store/useStore.jsx";
 import { ProfileModal } from "../settings/ProfileModal.jsx";
 import { useWideLayout, daysUntil, formatCurrency } from "../../hooks/useSubscriptions.js";
 import { useLanguage } from "../../providers/LanguageProvider.jsx";
+import { useExchangeRates } from "../../hooks/useExchangeRates.js";
 import { Icon } from "../ui/Icon.jsx";
 
-function Logo() {
+function Logo({ onClick }) {
   const { t } = useLanguage();
 
   return (
-    <div className="flex items-center gap-2 sm:gap-3">
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-2 sm:gap-3 bg-transparent border-none p-0 cursor-pointer hover:opacity-85 transition-opacity text-start"
+      aria-label={t('app.title')}
+    >
       <svg width="28" height="28" viewBox="0 0 28 28" className="shrink-0">
         <polygon points="14,1 27,14 14,27 1,14" fill="var(--gold)" />
         <text x="14" y="19" textAnchor="middle" fontFamily="Georgia, serif" fontSize="11" fontWeight="700" fill="#080c14">
@@ -19,14 +25,14 @@ function Logo() {
         </text>
       </svg>
       <div>
-        <div className="font-playfair text-lg sm:text-xl font-bold text-text tracking-[1px] leading-none">
+        <div className="font-sans text-lg sm:text-xl font-bold text-text tracking-tight leading-none">
           {t('app.title')}
         </div>
-        <div className="hidden sm:block font-plex text-[8px] text-text-faint tracking-[2px] uppercase mt-[3px]">
+        <div className="hidden sm:block font-sans text-xs font-medium text-text-faint tracking-[0.1em] uppercase mt-0.5">
           {t('app.subtitle')}
         </div>
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -38,7 +44,7 @@ function MonthBadge() {
   const formatted = label.charAt(0).toUpperCase() + label.slice(1);
 
   return (
-    <div className="font-plex text-[10px] tracking-[1.5px] uppercase border border-border text-gold px-3 py-[5px] rounded-[20px] whitespace-nowrap">
+    <div className="font-sans text-xs font-semibold tracking-[0.06em] uppercase border border-border text-gold px-3 py-1 rounded-[20px] whitespace-nowrap">
       {formatted}
     </div>
   );
@@ -88,7 +94,7 @@ function UserAvatar({ profile, onClick }) {
     <div
       onClick={onClick}
       title="Modifier le profil"
-      className="w-8 h-8 rounded-full flex items-center justify-center font-plex text-xs font-semibold overflow-hidden border border-gold cursor-pointer"
+      className="w-8 h-8 rounded-full flex items-center justify-center font-sans text-xs font-semibold overflow-hidden border border-gold cursor-pointer"
       style={{ background: "var(--gold)", color: "#020d0d" }}
     >
       {profile?.avatarUrl ? (
@@ -102,6 +108,7 @@ function UserAvatar({ profile, onClick }) {
 
 function NotificationBell() {
   const { subscriptions, categories, profile } = useStore();
+  const { convertToBase } = useExchangeRates();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -132,7 +139,7 @@ function NotificationBell() {
       >
         <Bell size={16} />
         {urgent.length > 0 && (
-          <div className="absolute -top-[5px] -end-[5px] w-4 h-4 rounded-full bg-red font-plex text-[9px] font-semibold flex items-center justify-center border-2 border-bg"
+          <div className="absolute -top-[5px] -end-[5px] w-4 h-4 rounded-full bg-red font-mono text-[0.6875rem] font-semibold tabular-nums flex items-center justify-center border-2 border-bg"
             style={{ color: "#fff" }}>
             {urgent.length}
           </div>
@@ -149,7 +156,7 @@ function NotificationBell() {
           </div>
 
           {urgent.length === 0 ? (
-            <div className="px-3.5 py-4 font-plex text-[10px] text-text-faint text-center">
+            <div className="px-3.5 py-4 font-sans text-xs text-text-faint text-center">
               {t('notifications.empty')}
             </div>
           ) : (
@@ -165,16 +172,16 @@ function NotificationBell() {
                       <Icon name={s.icon} size={16} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-plex text-[10px] text-text truncate">{s.name}</div>
+                      <div className="font-sans text-xs font-medium text-text truncate">{s.name}</div>
                       <div
-                        className="font-plex text-[8px] tracking-[1px] mt-0.5"
+                        className="font-mono text-[0.6875rem] tracking-[0.04em] mt-0.5"
                         style={{ color: s.days === 0 ? "var(--red)" : "var(--text-faint)" }}
                       >
                         {s.days === 0 ? t('time.today') : s.days === 1 ? t('time.tomorrow') : t('time.inDays', { days: s.days })}
                       </div>
                     </div>
-                    <div className="font-plex text-[10px] text-red font-semibold shrink-0">
-                      {formatCurrency(s.amount, s.currency || profile.currency)}
+                    <div className="font-sans text-xs text-red font-semibold tabular-nums shrink-0">
+                      {formatCurrency(convertToBase(s.amount, s.currency || profile.currency), profile.currency)}
                     </div>
                   </div>
                 );
@@ -241,7 +248,7 @@ function LanguageSwitcher() {
   );
 }
 
-export function AppHeader({ onMenuClick }) {
+export function AppHeader({ onMenuClick, onNavigate }) {
   const { profile } = useStore();
   const [profileOpen, setProfileOpen] = useState(false);
   const isDesktop = useWideLayout(768);
@@ -258,7 +265,7 @@ export function AppHeader({ onMenuClick }) {
           </button>
         )}
 
-        <Logo />
+        <Logo onClick={() => onNavigate?.("dashboard")} />
 
         <div className="flex items-center gap-2 sm:gap-3 ms-auto">
           {isDesktop && <MonthBadge />}

@@ -17,7 +17,7 @@ export function ChatPanel({ messages, input, setInput, isLoading, handleSubmit, 
       <div className="flex items-center justify-between px-4 py-3.5 border-b border-border-2 bg-bg-3 shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-gold shadow-[0_0_6px_var(--gold)]" />
-          <span className="text-gold font-bold text-sm tracking-wide font-plex">
+          <span className="text-gold font-bold text-sm tracking-wide font-sans">
             SubDz AI
           </span>
         </div>
@@ -35,7 +35,7 @@ export function ChatPanel({ messages, input, setInput, isLoading, handleSubmit, 
         {messages.length === 0 && (
           <div className="flex-1 flex flex-col items-center justify-center text-text-muted text-center gap-2.5">
             <div className="text-3xl text-gold">✦</div>
-            <p className="text-xs leading-relaxed max-w-[240px] font-plex">
+            <p className="text-xs leading-relaxed max-w-[240px] font-sans">
               {t('ai.chat.welcome')}
             </p>
           </div>
@@ -58,7 +58,7 @@ export function ChatPanel({ messages, input, setInput, isLoading, handleSubmit, 
           onChange={(e) => setInput(e.target.value)}
           placeholder={t('ai.chat.placeholder')}
           disabled={isLoading}
-          className="flex-1 bg-bg border border-border rounded-xl px-3.5 py-2 text-text font-plex text-xs outline-none focus:border-gold placeholder:text-text-faint"
+          className="flex-1 bg-bg border border-border rounded-xl px-3.5 py-2 text-text font-sans text-sm outline-none focus:border-gold placeholder:text-text-faint"
         />
         {isLoading ? (
           <button

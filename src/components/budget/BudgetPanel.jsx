@@ -30,18 +30,18 @@ function BudgetBar({ category, used, limit, animate, onEditLimit, currency }) {
           >
             <Icon name={category.icon} size={14} />
           </div>
-          <span className="font-plex text-[10px] text-text">{category.label}</span>
+          <span className="font-sans text-sm font-medium text-text">{category.label}</span>
         </div>
         <div
-          className={`flex items-center gap-1.5 font-plex text-[9px] ${isOverspend ? "text-red" : isNearLimit ? "text-orange" : "text-text-faint"}`}
+          className={`flex items-center gap-1.5 font-sans text-[0.8125rem] font-semibold tabular-nums ${isOverspend ? "text-red" : isNearLimit ? "text-orange" : "text-text"}`}
         >
           {formatCurrency(used, currency)}{" "}
-          <span className="text-text-faint">/ {formatCurrency(limit, currency)}</span>
+          <span className="text-text-muted font-medium">/ {formatCurrency(limit, currency)}</span>
           <button
             onClick={onEditLimit}
             title={t('budget.edit_title')}
             aria-label={t('budget.edit_title')}
-            className="bg-transparent border-none cursor-pointer text-text-faint px-[3px] py-px rounded-[3px] text-[10px] leading-none opacity-60 hover:opacity-100"
+            className="bg-transparent border-none cursor-pointer text-text-muted px-[3px] py-px rounded-[3px] text-xs leading-none opacity-75 hover:opacity-100 hover:text-gold transition-opacity"
           >
             ✎
           </button>
@@ -54,10 +54,10 @@ function BudgetBar({ category, used, limit, animate, onEditLimit, currency }) {
         />
       </div>
       {isOverspend && (
-        <div className="font-plex text-[8px] text-red mt-1">{t('budget.over')}</div>
+        <div className="font-sans text-xs font-medium text-red mt-1">{t('budget.over')}</div>
       )}
       {isNearLimit && (
-        <div className="font-plex text-[8px] text-orange mt-1">{t('budget.near', { percent: Math.round(percent) })}</div>
+        <div className="font-sans text-xs font-medium text-orange mt-1">{t('budget.near', { percent: Math.round(percent) })}</div>
       )}
     </div>
   );
@@ -66,17 +66,17 @@ function BudgetBar({ category, used, limit, animate, onEditLimit, currency }) {
 function StatCard({ label, value, sub, color }) {
   return (
     <div className="bg-bg-3 border border-border-2 rounded-[10px] p-3.5">
-      <div className="font-plex text-[8px] tracking-[1.5px] uppercase text-text-faint mb-2">
+      <div className="font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint mb-2">
         {label}
       </div>
       <div
-        className="font-sans text-[22px] font-bold leading-none mb-0.5"
+        className="font-sans text-[1.375rem] font-bold leading-none tabular-nums mb-1"
         style={{ color: color || "var(--text)" }}
       >
         {value}
       </div>
       {sub && (
-        <div className="font-plex text-[8px] text-text-faint">{sub}</div>
+        <div className="font-sans text-xs text-text-faint">{sub}</div>
       )}
     </div>
   );
@@ -174,16 +174,27 @@ export function BudgetPanel() {
         <div className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
         <div className="font-sans text-base font-semibold text-text">{t('budget.title')}</div>
         <div
-          className={`ms-auto font-plex text-[9px] tracking-[1px] ${usageRate >= 90 ? "text-red" : "text-text-faint"}`}
+          className={`ms-auto font-sans text-xs font-semibold tracking-[0.06em] tabular-nums ${usageRate >= 90 ? "text-red" : "text-text-faint"}`}
         >
           {t('budget.used_rate', { rate: usageRate })}
         </div>
       </div>
 
       {/* Global monthly budget editor */}
-      <div className="flex items-center gap-2 mb-5 px-3 py-2.5 bg-bg-3 border border-border-2 rounded-xl">
+      <div
+        onClick={() => {
+          if (!editingMonthly && convertedMonthlyBudget <= 0) startEditMonthly();
+        }}
+        className={`flex items-center gap-3 mb-5 px-4 py-3 bg-bg-3 border rounded-xl transition-colors ${
+          !editingMonthly && convertedMonthlyBudget <= 0
+            ? "border-dashed border-border hover:border-gold cursor-pointer"
+            : "border-border-2"
+        }`}
+      >
         <div className="flex-1 min-w-0">
-          <div className="font-plex text-[8px] tracking-[1.5px] uppercase text-text-faint mb-0.5">{t('budget.global')}</div>
+          <div className="font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint mb-1">
+            {t('budget.global')}
+          </div>
           {editingMonthly ? (
             <div className="flex items-center gap-2">
               <input
@@ -195,37 +206,51 @@ export function BudgetPanel() {
                 onBlur={commitMonthly}
                 onKeyDown={handleMonthlyKeyDown}
                 placeholder="Ex: 5000"
-                className="flex-1 bg-bg border border-gold rounded-md px-2 py-[5px] font-sans text-sm text-text outline-none"
+                className="flex-1 bg-bg border border-gold rounded-md px-2.5 py-1.5 font-sans text-sm text-text tabular-nums outline-none"
               />
-              <span className="font-plex text-[9px] text-text-faint">{profile.currency}</span>
+              <span className="font-mono text-xs text-text-faint">{profile.currency}</span>
               <button
+                type="button"
+                // Prevent input onBlur from committing before onClick runs.
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={commitMonthly}
-                className="bg-gold border-none rounded-[5px] px-2.5 py-1 font-plex text-[9px] font-semibold cursor-pointer shrink-0"
+                className="bg-gold border-none rounded-md px-3 py-1.5 font-sans text-xs font-semibold cursor-pointer shrink-0"
                 style={{ color: "#020d0d" }}
               >
                 {t('budget.ok')}
               </button>
             </div>
           ) : (
-            <div className="font-sans text-lg font-bold text-text leading-none">
+            <div className="font-sans text-lg font-bold text-text leading-none tabular-nums">
               {convertedMonthlyBudget > 0 ? (
                 <>{formatCurrency(convertedMonthlyBudget, profile.currency)}</>
               ) : (
-                <span className="font-plex text-[10px] text-text-faint">{t('budget.empty')}</span>
+                <span className="font-sans text-xs font-medium text-text-muted">{t('budget.empty')}</span>
               )}
             </div>
           )}
         </div>
-        <button
-          onClick={startEditMonthly}
-          title={t('budget.edit_title')}
-          className="bg-transparent border border-border-2 rounded-lg p-1.5 cursor-pointer text-text-faint hover:border-border hover:text-text transition-all duration-200 shrink-0"
-        >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-        </button>
+        {!editingMonthly && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              startEditMonthly();
+            }}
+            title={t('budget.edit_title')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-sans text-xs font-semibold cursor-pointer transition-all duration-200 shrink-0 ${
+              convertedMonthlyBudget > 0
+                ? "bg-bg-2 border border-border text-text hover:border-gold hover:text-gold"
+                : "bg-gold border border-gold text-[#020d0d] hover:opacity-90"
+            }`}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            <span>{convertedMonthlyBudget > 0 ? t('budget.edit_btn') : `+ ${t('budget.set_btn')}`}</span>
+          </button>
+        )}
       </div>
 
       <div
@@ -245,7 +270,7 @@ export function BudgetPanel() {
               />
               {editingKey === cat.key && (
                 <div className="flex items-center gap-2 -mt-2.5 mb-[18px] px-2.5 py-2 bg-bg-3 border border-border rounded-lg">
-                  <span className="font-plex text-[9px] text-text-faint whitespace-nowrap">
+                  <span className="font-sans text-xs text-text-faint whitespace-nowrap">
                     {t('budget.cat_label', { cat: cat.label })}
                   </span>
                   <input
@@ -257,12 +282,12 @@ export function BudgetPanel() {
                     onBlur={commitEdit}
                     onKeyDown={handleEditKeyDown}
                     placeholder="0"
-                    className="flex-1 bg-bg border border-gold rounded-md px-2 py-[5px] font-plex text-[11px] text-text outline-none"
+                    className="flex-1 bg-bg border border-gold rounded-md px-2 py-[5px] font-sans text-sm text-text tabular-nums outline-none"
                   />
-                  <span className="font-plex text-[9px] text-text-faint">{profile.currency}</span>
+                  <span className="font-mono text-xs text-text-faint">{profile.currency}</span>
                   <button
                     onClick={commitEdit}
-                    className="bg-gold border-none rounded-[5px] px-2.5 py-1 font-plex text-[9px] font-semibold cursor-pointer"
+                    className="bg-gold border-none rounded-[5px] px-2.5 py-1 font-sans text-xs font-semibold cursor-pointer"
                     style={{ color: "#020d0d" }}
                   >
                     {t('budget.ok')}

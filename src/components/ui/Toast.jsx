@@ -60,7 +60,7 @@ function ToastItem({ toast, onRemove }) {
       {type === 'error' && <AlertCircle size={22} className="text-red shrink-0" />}
       {type === 'info' && <Info size={22} className="text-gold shrink-0" />}
       
-      <div className="font-plex text-sm text-text flex-1">
+      <div className="font-sans text-sm text-text flex-1">
         {message}
       </div>
       

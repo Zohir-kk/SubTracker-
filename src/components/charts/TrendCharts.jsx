@@ -22,11 +22,11 @@ function CustomTooltip({ active, payload, label, profile }) {
   if (!active || !payload || !payload.length) return null;
 
   return (
-    <div className="bg-bg-3 border border-border rounded-lg px-3.5 py-2.5 font-plex">
-      <div className="text-[9px] tracking-[2px] uppercase text-text-faint mb-1">
+    <div className="bg-bg-3 border border-border rounded-lg px-3.5 py-2.5 font-sans">
+      <div className="font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint mb-1">
         {label}
       </div>
-      <div className="text-sm font-sans font-medium text-gold">
+      <div className="text-sm font-sans font-semibold text-gold tabular-nums">
         {formatCurrency(payload[0].value, profile.currency)}
       </div>
     </div>
@@ -44,8 +44,8 @@ export function TrendChart() {
 
   const isDark = theme === "dark";
   const accentColor = isDark ? "#2dd4bf" : "#0d9488";
-  const gridColor = isDark ? "rgba(45,212,191,0.06)" : "rgba(13,148,136,0.08)";
-  const tickColor = isDark ? "rgba(224,253,248,0.35)" : "rgba(13,38,38,0.4)";
+  const gridColor = isDark ? "rgba(45,212,191,0.06)" : "rgba(13,148,136,0.12)";
+  const tickColor = isDark ? "rgba(224,253,248,0.78)" : "rgba(13,38,38,0.78)";
   const gradientTop = isDark ? "rgba(45,212,191,0.20)" : "rgba(13,148,136,0.15)";
   const gradientBottom = isDark ? "rgba(45,212,191,0)" : "rgba(13,148,136,0)";
 
@@ -56,7 +56,7 @@ export function TrendChart() {
         <div className="font-sans text-base font-semibold text-text">
           {t('trend.title')}
         </div>
-        <div className="ms-auto font-plex text-[9px] tracking-[1.5px] uppercase text-text-faint">
+        <div className="ms-auto font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint">
           {t('trend.period')}
         </div>
       </div>
@@ -72,13 +72,13 @@ export function TrendChart() {
           <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
           <XAxis
             dataKey="month"
-            tick={{ fill: tickColor, fontFamily: "'IBM Plex Mono', monospace", fontSize: 9 }}
+            tick={{ fill: tickColor, fontFamily: "'Inter', 'Cairo', sans-serif", fontSize: 12, fontWeight: 600 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             tickFormatter={formatValue}
-            tick={{ fill: tickColor, fontFamily: "'IBM Plex Mono', monospace", fontSize: 9 }}
+            tick={{ fill: tickColor, fontFamily: "'Inter', 'Cairo', sans-serif", fontSize: 12, fontWeight: 600 }}
             axisLine={false}
             tickLine={false}
           />
