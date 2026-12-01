@@ -72,10 +72,10 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
   const sidebar = (
     <aside
       className={cn(
-        "flex flex-col border border-border-2 z-[200] font-plex shadow-card transition-all duration-300",
+        "flex flex-col border border-border-2 z-[200] font-sans transition-all duration-300 overflow-y-auto overflow-x-hidden",
         isMobileOverlay
-          ? "fixed top-0 start-0 h-screen bg-bg-2 rounded-none border-r rtl:border-l rtl:border-r-0"
-          : "sticky top-4 h-[calc(100vh-32px)] bg-bg-2/60 backdrop-blur-2xl rounded-2xl ms-4 my-4",
+          ? "fixed top-0 start-0 h-screen bg-bg-2 rounded-none border-r rtl:border-l rtl:border-r-0 shadow-card"
+          : "sticky top-4 self-start max-h-[calc(100vh-32px)] bg-bg-2 rounded-2xl ms-4 my-4",
       )}
       style={{
         width: isMobileOverlay ? "260px" : width,
@@ -88,8 +88,8 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
       {/* Header */}
       <div
         className={cn(
-          "flex items-center justify-between min-h-[64px]",
-          isCollapsed ? "px-2 py-[18px]" : "ps-5 pe-3 py-6",
+          "flex items-center justify-between min-h-[56px] shrink-0",
+          isCollapsed ? "px-2 py-3.5" : "ps-5 pe-3 py-4",
         )}
       >
         <div 
@@ -106,7 +106,7 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
             </text>
           </svg>
           {!isCollapsed && (
-            <span className="font-playfair text-lg font-bold text-text tracking-[1px] whitespace-nowrap">
+            <span className="font-sans text-lg font-bold text-text tracking-tight whitespace-nowrap">
               SubDz
             </span>
           )}
@@ -130,7 +130,7 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
       </div>
 
       {/* Primary Actions */}
-      <div className={cn("px-4 py-2 flex flex-col gap-3", isCollapsed && "items-center px-2")}>
+      <div className={cn("px-4 py-1.5 flex flex-col gap-2.5 shrink-0", isCollapsed && "items-center px-2")}>
         <button
           onClick={handleAdd}
           className={cn(
@@ -140,7 +140,7 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
           title={t('subs.add')}
         >
           <Plus size={18} className="shrink-0" />
-          {!isCollapsed && <span className="font-plex text-[10px] tracking-[1.5px] uppercase whitespace-nowrap">{t('subs.add')}</span>}
+          {!isCollapsed && <span className="font-sans text-xs font-semibold tracking-[0.08em] uppercase whitespace-nowrap">{t('subs.add')}</span>}
         </button>
 
         <button
@@ -152,26 +152,26 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
           title={t('sidebar.ai.btn')}
         >
           <Sparkles size={16} className="shrink-0" />
-          {!isCollapsed && <span className="font-plex text-[10px] tracking-[1.5px] uppercase whitespace-nowrap">{t('sidebar.ai.btn')}</span>}
+          {!isCollapsed && <span className="font-sans text-xs font-medium tracking-[0.08em] uppercase whitespace-nowrap">{t('sidebar.ai.btn')}</span>}
         </button>
       </div>
 
       {/* Quick Stats Widget */}
       {!isCollapsed && (
-        <div className="px-4 mb-4">
-          <div className="bg-bg-3/50 rounded-xl p-4 border border-border-2 backdrop-blur-sm shadow-sm transition-all hover:border-border">
-            <div className="mb-3">
-              <div className="font-plex text-[8px] tracking-[1.5px] uppercase text-text-faint mb-3">
+        <div className="px-4 my-2.5 shrink-0">
+          <div className="bg-bg-3/50 rounded-xl p-3.5 border border-border-2 backdrop-blur-sm shadow-sm transition-all hover:border-border">
+            <div className="mb-2.5">
+              <div className="font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint mb-2.5">
                 {t('sidebar.budget.title')}
               </div>
               
               {convertedMonthlyBudget > 0 ? (
                 <div>
                   <div className="flex justify-between items-end mb-2">
-                    <div className="font-sans text-xl leading-none font-bold text-text">
+                    <div className="font-sans text-xl leading-none font-bold text-text tabular-nums">
                       {Math.round((total / convertedMonthlyBudget) * 100)}%
                     </div>
-                    <div className="font-plex text-[10px] text-text-muted mb-0.5">
+                    <div className="font-sans text-xs text-text-muted tabular-nums mb-0.5">
                       / {formatCurrency(convertedMonthlyBudget, profile.currency)}
                     </div>
                   </div>
@@ -187,7 +187,7 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
                     />
                   </div>
                   
-                  <div className="font-plex text-[9px] text-text-faint">
+                  <div className="font-sans text-xs text-text-faint tabular-nums">
                     {total > convertedMonthlyBudget 
                       ? `${t('sidebar.budget.over')} ${formatCurrency(total - convertedMonthlyBudget, profile.currency)}` 
                       : `${t('sidebar.budget.remaining')} ${formatCurrency(convertedMonthlyBudget - total, profile.currency)}`}
@@ -201,19 +201,19 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
                   <div className="font-sans text-xs font-semibold text-text mb-1 group-hover:text-gold transition-colors">
                     {t('sidebar.budget.none')}
                   </div>
-                  <div className="font-plex text-[9px] text-text-muted leading-relaxed">
+                  <div className="font-sans text-xs text-text-muted leading-relaxed">
                     {t('sidebar.budget.set_limit')}
                   </div>
                 </div>
               )}
             </div>
             
-            <div className="mt-4 pt-4 border-t border-border-2/50">
-              <div className="flex justify-between items-center">
-                <div className="font-plex text-[8px] tracking-[1.5px] uppercase text-text-faint">
+            <div className="mt-3 pt-3 border-t border-border-2/50">
+              <div className="flex justify-between items-center gap-2">
+                <div className="font-sans text-xs font-semibold tracking-[0.08em] uppercase text-text-faint">
                   {t('nav.abonnements')}
                 </div>
-                <div className="font-sans text-[11px] font-semibold text-text-muted bg-bg px-2 py-0.5 rounded-full border border-border-2">
+                <div className="font-sans text-xs font-semibold tabular-nums text-text-muted bg-bg px-2 py-0.5 rounded-full border border-border-2 whitespace-nowrap">
                   {activeCount} {activeCount === 1 ? t('sidebar.subs.active_single') : t('sidebar.subs.active_plural')}
                 </div>
               </div>
@@ -223,11 +223,11 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
       )}
 
       {/* Footer Settings & User */}
-      <div className="mt-auto px-3 py-4 border-t border-border-2 flex flex-col gap-2">
+      <div className="mt-auto px-3 py-3 border-t border-border-2 flex flex-col gap-1 shrink-0">
         <button
           onClick={handleSettings}
           className={cn(
-            "flex items-center gap-2.5 px-3 py-2 rounded-xl border border-transparent bg-transparent cursor-pointer transition-all duration-200 font-plex",
+            "flex items-center gap-2.5 px-3 py-2 rounded-xl border border-transparent bg-transparent cursor-pointer transition-all duration-200 font-sans",
             currentPage === "settings" ? "bg-bg-3 border-border-2 text-gold" : "text-text-faint hover:bg-bg-3 hover:text-text",
             isCollapsed ? "justify-center" : "justify-start",
           )}
@@ -235,7 +235,7 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
         >
           <Settings size={18} className="shrink-0" />
           {!isCollapsed && (
-            <span className="text-[10px] tracking-[1.5px] uppercase whitespace-nowrap">
+            <span className="text-xs font-medium tracking-[0.08em] uppercase whitespace-nowrap">
               {t('nav.settings')}
             </span>
           )}
@@ -245,7 +245,7 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
           <button
             onClick={() => setTheme(isDark ? "light" : "dark")}
             className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-xl border border-transparent bg-transparent cursor-pointer text-text-faint w-full hover:bg-bg-3 transition-all duration-200 font-plex",
+              "flex items-center gap-2.5 px-3 py-2 rounded-xl border border-transparent bg-transparent cursor-pointer text-text-faint w-full hover:bg-bg-3 transition-all duration-200 font-sans",
               isCollapsed ? "justify-center" : "justify-start",
             )}
             title={isDark ? t('theme.light') : t('theme.dark')}
@@ -256,7 +256,7 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
               <Moon size={18} className="text-gold shrink-0" />
             )}
             {!isCollapsed && (
-              <span className="text-[10px] tracking-[1.5px] uppercase whitespace-nowrap">
+              <span className="text-xs font-medium tracking-[0.08em] uppercase whitespace-nowrap">
                 {isDark ? t('theme.light') : t('theme.dark')}
               </span>
             )}
@@ -271,7 +271,7 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
           )}
         >
           <div
-            className="w-8 h-8 rounded-full bg-gold flex items-center justify-center shrink-0 text-[11px] font-semibold overflow-hidden"
+            className="w-8 h-8 rounded-full bg-gold flex items-center justify-center shrink-0 text-xs font-semibold overflow-hidden"
             style={{ color: "#020d0d" }}
           >
             {profile.avatarUrl ? (
@@ -282,10 +282,10 @@ export function AppSidebar({ isOpen, onClose, currentPage, onNavigate }) {
           </div>
           {!isCollapsed && (
             <div className="min-w-0">
-              <div className="text-[11px] text-text whitespace-nowrap overflow-hidden text-ellipsis font-medium">
+              <div className="text-xs text-text whitespace-nowrap overflow-hidden text-ellipsis font-medium">
                 {profile.name}
               </div>
-              <div className="text-[8px] text-text-faint tracking-[1px] uppercase font-plex">{profile.currency}</div>
+              <div className="text-xs font-medium text-text-faint tracking-[0.06em] uppercase font-sans">{profile.currency}</div>
             </div>
           )}
         </div>
